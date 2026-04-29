@@ -47,6 +47,16 @@ app.get("/db-time", async (req, res) => {
   }
 });
 
-app.listen(port, () => {
+async function logStartupDbStatus() {
+  try {
+    await pool.query("SELECT 1");
+    console.log("Database connection on startup: SUCCESS");
+  } catch (error) {
+    console.error(`Database connection on startup: FAILED (${error.message})`);
+  }
+}
+
+app.listen(port, async () => {
   console.log(`Backend started on port ${port}`);
+  await logStartupDbStatus();
 });
